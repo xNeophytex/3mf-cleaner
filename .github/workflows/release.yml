@@ -1,0 +1,103 @@
+name: Release
+
+# Startet, wenn eine Versionsmarke wie v0.1.0 hochgeladen wird:
+#   git tag v0.1.0
+#   git push origin v0.1.0
+# PyInstaller baut nur für das laufende System, darum ein eigener Job je System.
+# Gebaut wird:
+#   Windows: portable ZIP + Installer (.exe)
+#   Linux:   portable TAR.GZ
+#   macOS:   .dmg
+# Die Pakete landen als Anhänge an einem gemeinsamen GitHub-Release.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pakete installieren
+        run: python -m pip install -r requirements.txt pyinstaller
+      - name: Tests
+        run: python -m unittest discover -s tests
+      - name: Inno Setup installieren
+        run: choco install innosetup -y --no-progress
+      - name: Programm, ZIP und Installer bauen
+        run: python tools/build.py --no-install
+      - name: Ergebnisse speichern
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            dist/*.zip
+            dist/*Setup.exe
+      - name: Release anlegen
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.zip
+            dist/*Setup.exe
+          generate_release_notes: true
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tk und virtuellen Bildschirm installieren
+        run: sudo apt-get update && sudo apt-get install -y python3-tk xvfb
+      - name: Pakete installieren
+        run: python -m pip install -r requirements.txt pyinstaller
+      - name: Tests
+        run: xvfb-run -a python -m unittest discover -s tests
+      - name: Programm und TAR.GZ bauen
+        run: python tools/build.py --no-install
+      - name: Ergebnisse speichern
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: dist/*.tar.gz
+      - name: Release anlegen
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.tar.gz
+          generate_release_notes: true
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pakete installieren
+        run: python -m pip install -r requirements.txt pyinstaller
+      - name: Tests
+        run: python -m unittest discover -s tests
+      - name: Programm und DMG bauen
+        run: python tools/build.py --no-install
+      - name: Ergebnisse speichern
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: dist/*.dmg
+      - name: Release anlegen
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.dmg
+          generate_release_notes: true

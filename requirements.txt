@@ -1,0 +1,8 @@
+# Kommandozeile: keine Zusatzpakete nötig (Python 3.9 oder neuer).
+# Fenster, Tray und Ordnerüberwachung (Stufe 2):
+customtkinter
+pystray
+Pillow
+watchdog
+# Optional: Dateien direkt ins Fenster ziehen
+tkinterdnd2

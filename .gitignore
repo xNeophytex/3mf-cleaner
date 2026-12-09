@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.coverage
+
+# Editor
+.vscode/
+.idea/
+
+# Eigene Laufzeitdaten und Testdateien (nie hochladen)
+Daten/
+Sicherung/
+portable.txt
+config.json
+protokoll.log*
+sicherungen.jsonl
+*.3mf
+.3mfclean-*.tmp
